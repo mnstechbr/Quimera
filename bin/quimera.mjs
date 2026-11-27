@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Quimera installer: copies the kit into the current git repository.
 //
-//   quimera init   [--tools=claude,…] [--mode=discreet|open] [--models=full|economic] [--specialists=security,database,interface|none] [--local-only] [--dry-run]
-//   quimera update [--tools=…] [--models=…] [--specialists=…] [--dry-run]   refresh kit files; local edits are kept and the new version is saved as *.quimera-new
+//   quimera init   [--tools=claude,…] [--mode=discreet|open] [--models=full|economic] [--specialists=security,database,interface|none] [--packs=mobile|none] [--local-only] [--dry-run]
+//   quimera update [--tools=…] [--models=…] [--specialists=…] [--packs=…] [--dry-run]   refresh kit files; local edits are kept and the new version is saved as *.quimera-new
 //   quimera doctor [--json]        installation health, then work readiness (the git preflight)
 //
 // Exit codes: 0 done · 1 failed or needs attention · 2 not a git repository · 64 invalid command or option.
@@ -29,7 +29,7 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODES, PROFILES, SPECIALISTS, TOOLS, readManifest, writeManifest } from './lib/manifest.mjs';
+import { MODES, PACKS, PROFILES, SPECIALISTS, TOOLS, readManifest, writeManifest } from './lib/manifest.mjs';
 import { diskProblem, present } from './lib/paths.mjs';
 import { digest as digestOf, guardState, lf } from '../scripts/lib/guard.mjs';
 import { readSmall } from '../scripts/lib/files.mjs';
@@ -42,6 +42,8 @@ const MANIFEST = '.quimera/manifest.json';
 const ECONOMIC_AGENTS = {
   'quimera-explorer.md': ['haiku', 'low'],
   'quimera-implementer.md': ['haiku', 'medium'],
+  'quimera-mobile-implementer.md': ['haiku', 'medium'],
+  'quimera-device-tester.md': ['haiku', 'low'],
   default: ['sonnet', 'medium'],
 };
 // Role agents that exist only for one specialist reviewer; the others come with Claude Code always.
@@ -50,17 +52,19 @@ const SPECIALIST_AGENTS = {
   database: 'quimera-database-reviewer.md',
   interface: 'quimera-interface-reviewer.md',
 };
+// Optional packs: extra role agents for one kind of product, in templates/claude/packs/<pack>/.
+// The skills they rely on ship to every project like any other skill.
 
 // The options each command accepts: true takes a value, false is a plain switch.
 const COMMANDS = {
-  init: { tools: true, mode: true, models: true, specialists: true, 'local-only': false, 'dry-run': false },
-  update: { tools: true, models: true, specialists: true, 'dry-run': false },
+  init: { tools: true, mode: true, models: true, specialists: true, packs: true, 'local-only': false, 'dry-run': false },
+  update: { tools: true, models: true, specialists: true, packs: true, 'dry-run': false },
   doctor: { json: false },
 };
 const HELP = `Quimera ${VERSION}
   quimera init   [--tools=${TOOLS.join(',')}] [--mode=${MODES.join('|')}] [--models=${PROFILES.join('|')}]
-                 [--specialists=${SPECIALISTS.join(',')}|none] [--local-only] [--dry-run]
-  quimera update [--tools=…] [--models=${PROFILES.join('|')}] [--specialists=…|none] [--dry-run]
+                 [--specialists=${SPECIALISTS.join(',')}|none] [--packs=${PACKS.join(',')}|none] [--local-only] [--dry-run]
+  quimera update [--tools=…] [--models=${PROFILES.join('|')}] [--specialists=…|none] [--packs=…|none] [--dry-run]
   quimera doctor [--json]
 
 Exit codes: 0 done · 1 failed or needs attention (the output says what) · 2 not a git repository · 64 invalid command or option`;
@@ -101,6 +105,10 @@ function parseOptions(command, args) {
   if (options.specialists !== undefined) {
     const chosen = options.specialists === 'none' ? [] : list('specialists', SPECIALISTS);
     options.specialists = SPECIALISTS.filter((s) => chosen.includes(s));
+  }
+  if (options.packs !== undefined) {
+    const chosen = options.packs === 'none' ? [] : list('packs', PACKS);
+    options.packs = PACKS.filter((p) => chosen.includes(p));
   }
   if (options.mode !== undefined && !MODES.includes(options.mode)) usageError(`Unknown mode: ${options.mode}. Choose from: ${MODES.join(', ')}`);
   if (options.models !== undefined && !PROFILES.includes(options.models)) {
@@ -153,7 +161,7 @@ const walk = (dir) =>
   });
 
 // What goes where: [source in the kit, destination in the project, with forward slashes]
-function plan(tools, specialists) {
+function plan(tools, specialists, packs = []) {
   const pairs = [];
   const add = (src, dest) => pairs.push([src, dest.split(sep).join('/')]);
   add(join(KIT, 'QUIMERA.md'), '.quimera/QUIMERA.md');
@@ -173,6 +181,10 @@ function plan(tools, specialists) {
     const agents = join(KIT, 'templates', 'claude', 'agents');
     const left = Object.entries(SPECIALIST_AGENTS).filter(([s]) => !specialists.includes(s)).map(([, file]) => file);
     for (const f of walk(agents)) if (!left.includes(relative(agents, f))) add(f, join('.claude', 'agents', relative(agents, f)));
+    for (const pack of packs) {
+      const dir = join(KIT, 'templates', 'claude', 'packs', pack);
+      for (const f of walk(dir)) add(f, join('.claude', 'agents', relative(dir, f)));
+    }
     add(join(KIT, 'templates', 'CLAUDE.md'), 'CLAUDE.md');
   }
   if (tools.includes('copilot')) {
@@ -298,9 +310,10 @@ function install({ update }) {
     mode: options.mode ?? old?.desired.mode ?? null,
     localOnly: options['local-only'] ? true : (old?.desired.localOnly ?? null),
     specialists: options.specialists ?? old?.desired.specialists ?? [...SPECIALISTS],
+    packs: options.packs ?? old?.desired.packs ?? [],
   };
   const files = { ...(old?.installed.files ?? {}) };
-  const pairs = plan(desired.tools, desired.specialists);
+  const pairs = plan(desired.tools, desired.specialists, desired.packs);
 
   // Every path this run may read, write or delete is checked on disk first.
   const paths = new Set([...pairs.map(([, dest]) => dest), ...Object.keys(files)]);
@@ -313,7 +326,7 @@ function install({ update }) {
 
   const { ops, result, next } = planOperations(pairs, files, desired.models, update);
   const n = (a) => a.length;
-  const setup = `tools: ${desired.tools.join(', ')} · models: ${desired.models} · specialists: ${desired.specialists.join(', ') || 'none'}`;
+  const setup = `tools: ${desired.tools.join(', ')} · models: ${desired.models} · specialists: ${desired.specialists.join(', ') || 'none'} · packs: ${desired.packs.join(', ') || 'none'}`;
 
   if (dryRun) {
     console.log(`[dry run] Quimera ${VERSION} would ${update ? 'update' : 'install'} · ${setup}`);
@@ -537,7 +550,7 @@ function doctor() {
     );
     process.exit(problems.length ? 1 : 0);
   }
-  console.log(`Quimera ${m.installed.version}${m.installed.source ? ` (${m.installed.source})` : ''} · tools: ${m.desired.tools.join(', ')} · models: ${m.desired.models} · kit available: ${VERSION}`);
+  console.log(`Quimera ${m.installed.version}${m.installed.source ? ` (${m.installed.source})` : ''} · tools: ${m.desired.tools.join(', ')} · models: ${m.desired.models}${m.desired.packs.length ? ` · packs: ${m.desired.packs.join(', ')}` : ''} · kit available: ${VERSION}`);
   console.log('\nInstallation');
   console.log(`  ok        ${unchanged} of ${total} kit files as installed`);
   for (const p of problems) console.log(`  problem   ${p.kind}: ${p.path ? `${p.path}: ` : ''}${p.message}`);

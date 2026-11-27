@@ -2,7 +2,7 @@
 // tool and specialist changes, and safe recovery from a concurrent or interrupted run.
 
 import assert from 'node:assert/strict';
-import { appendFileSync, chmodSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { test } from 'node:test';
 import { KIT_VERSION, copyKit, createRepo, snapshot } from './helpers/repository.mjs';
@@ -19,7 +19,7 @@ test('init records the desired setup, the installed files and the hook', (t) => 
   assert.equal(repo.quimera(['init', '--mode=discreet', '--specialists=security']).status, 0);
   const m = repo.manifest();
   assert.equal(m.schema, 2);
-  assert.deepEqual(m.desired, { tools: ['claude'], models: 'full', mode: 'discreet', localOnly: null, specialists: ['security'] });
+  assert.deepEqual(m.desired, { tools: ['claude'], models: 'full', mode: 'discreet', localOnly: null, specialists: ['security'], packs: [] });
   assert.equal(m.installed.version, KIT_VERSION);
   assert.deepEqual(m.pending, { offers: [], orphans: [] });
   assert.equal(m.hook.digest.length, 64);
@@ -108,6 +108,47 @@ test('only the chosen specialist reviewers are installed', (t) => {
   assert.equal(repo.quimera(['update', '--specialists=none']).status, 0);
   assert.ok(!repo.exists('.claude/agents/quimera-security-reviewer.md'));
   assert.equal(repo.quimera(['init', '--specialists=banana']).status, 64);
+});
+
+test('pack agents are installed only when the pack is chosen', (t) => {
+  const repo = createRepo(t);
+  const PACK_AGENTS = ['quimera-mobile-implementer.md', 'quimera-device-tester.md', 'quimera-mobile-reviewer.md', 'quimera-release-engineer.md'];
+  repo.quimera(['init']);
+  assert.deepEqual(repo.manifest().desired.packs, []);
+  for (const a of PACK_AGENTS) assert.ok(!repo.exists(`.claude/agents/${a}`), a);
+
+  assert.equal(repo.quimera(['update', '--packs=mobile']).status, 0);
+  assert.deepEqual(repo.manifest().desired.packs, ['mobile']);
+  for (const a of PACK_AGENTS) assert.ok(repo.exists(`.claude/agents/${a}`), a);
+  assert.ok(repo.exists('.claude/agents/quimera-reviewer.md'));
+
+  // The economic profile rewrites only model and effort, also for pack agents.
+  assert.equal(repo.quimera(['update', '--models=economic']).status, 0);
+  assert.match(repo.read('.claude/agents/quimera-mobile-implementer.md'), /^model: haiku$/m);
+  assert.match(repo.read('.claude/agents/quimera-device-tester.md'), /^effort: low$/m);
+  assert.match(repo.read('.claude/agents/quimera-mobile-reviewer.md'), /^model: sonnet$/m);
+
+  assert.equal(repo.quimera(['update', '--packs=none']).status, 0);
+  for (const a of PACK_AGENTS) assert.ok(!repo.exists(`.claude/agents/${a}`), a);
+  assert.equal(repo.quimera(['update', '--packs=banana']).status, 64);
+});
+
+test('pack agents are not installed without Claude Code', (t) => {
+  const repo = createRepo(t);
+  assert.equal(repo.quimera(['init', '--tools=codex', '--packs=mobile']).status, 0);
+  assert.ok(!repo.exists('.claude/agents/quimera-mobile-implementer.md'));
+  assert.ok(repo.exists('.agents/skills/device-check/SKILL.md'));
+});
+
+test('a manifest written before packs existed is read as having none', (t) => {
+  const repo = createRepo(t);
+  repo.quimera(['init']);
+  const m = repo.manifest();
+  delete m.desired.packs;
+  writeFileSync(repo.path('.quimera/manifest.json'), `${JSON.stringify(m, null, 2)}\n`);
+  const r = repo.quimera(['update']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(repo.manifest().desired.packs, []);
 });
 
 test('a dry run prints the plan the real run then carries out', (t) => {

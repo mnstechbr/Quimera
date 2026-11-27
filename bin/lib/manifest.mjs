@@ -5,11 +5,12 @@
 // Schema 2:
 //   { "schema": 2,
 //     "desired":   { "tools": [...], "models": "full", "mode": "discreet" | "open" | null,
-//                    "localOnly": true | false | null, "specialists": [...] },
+//                    "localOnly": true | false | null, "specialists": [...], "packs": [...] },
 //     "installed": { "version": "0.4.0", "source": "<commit>" | null, "files": { "<path>": "<sha256>" } },
 //     "pending":   { "offers": ["<path>.quimera-new"], "orphans": ["<path>"] },
 //     "hook":      { "path": "<git hooks path>/commit-msg", "digest": "<sha256>" } | null }
 // null in "desired" means the installer was not told, so the project profile decides.
+// "packs" arrived in 0.5.0; a manifest without it is read as having no packs.
 // Quimera 0.3.0 wrote { version, source, tools, models, files }; it is read as schema 2.
 
 import { pathProblem } from './paths.mjs';
@@ -19,6 +20,7 @@ export const TOOLS = ['claude', 'codex', 'copilot', 'cursor', 'antigravity', 'ot
 export const PROFILES = ['full', 'economic'];
 export const MODES = ['discreet', 'open'];
 export const SPECIALISTS = ['security', 'database', 'interface'];
+export const PACKS = ['mobile'];
 const DIGEST = /^[0-9a-f]{64}$/;
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isList = (v, allowed) => Array.isArray(v) && v.every((x) => allowed.includes(x)) && new Set(v).size === v.length;
@@ -29,7 +31,7 @@ function fromLegacy(m) {
   const files = isObject(m.files) ? Object.fromEntries(Object.entries(m.files).map(([k, v]) => [String(k).replaceAll('\\', '/'), v])) : m.files;
   return {
     schema: SCHEMA,
-    desired: { tools: m.tools, models: m.models ?? 'full', mode: null, localOnly: null, specialists: [...SPECIALISTS] },
+    desired: { tools: m.tools, models: m.models ?? 'full', mode: null, localOnly: null, specialists: [...SPECIALISTS], packs: [] },
     installed: { version: m.version, source: m.source ?? null, files },
     pending: { offers: [], orphans: [] },
     hook: null,
@@ -57,6 +59,7 @@ export function readManifest(text) {
     if (d.mode !== null && !MODES.includes(d.mode)) problems.push(`"mode" must be one of: ${MODES.join(', ')}, or null`);
     if (d.localOnly !== null && typeof d.localOnly !== 'boolean') problems.push('"localOnly" must be true, false or null');
     if (!isList(d.specialists, SPECIALISTS)) problems.push(`"specialists" must list some of: ${SPECIALISTS.join(', ')}`);
+    if ('packs' in d && !isList(d.packs, PACKS)) problems.push(`"packs" must list some of: ${PACKS.join(', ')}`);
   }
   if (!isObject(inst)) problems.push('"installed" is missing');
   else {
@@ -86,7 +89,7 @@ export function readManifest(text) {
   }
   if (hook !== null && !(isObject(hook) && typeof hook.path === 'string' && DIGEST.test(hook.digest ?? ''))) problems.push('"hook" must be null or { path, digest }');
 
-  return problems.length ? { problems } : { manifest: { schema: SCHEMA, desired: d, installed: inst, pending, hook }, problems };
+  return problems.length ? { problems } : { manifest: { schema: SCHEMA, desired: { ...d, packs: d.packs ?? [] }, installed: inst, pending, hook }, problems };
 }
 
 export const writeManifest = (m) => `${JSON.stringify({ schema: SCHEMA, desired: m.desired, installed: m.installed, pending: m.pending, hook: m.hook }, null, 2)}\n`;
