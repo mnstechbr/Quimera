@@ -29,4 +29,6 @@ One next action for each situation the pilots showed going wrong, and where the 
 | `AGENTS.md` belongs to someone else's repository and cannot be edited | Keep the profile in `.quimera/PROFILE.md`, which wins | `QUIMERA.md` "Project profile"; `project-kickoff` existing projects |
 | The project keeps its own memory files elsewhere | Use the files the profile's "Memory" line names | `QUIMERA.md` "Project memory" |
 | An approved plan covers the next task | Start it without asking again; ask only for irreversible or outside steps | `QUIMERA.md` "After the approach is agreed" |
+| A mobile screen or device behaviour changed | Run `device-check` on an emulator or phone and claim only the device it ran on | `device-check`; `verification` "Works on the device" |
+| A subagent wants to dispatch another subagent | It cannot: it reports to the lead, and the lead dispatches | `QUIMERA.md` "Chain of command" |
 | Planning is done and building starts | Switch the session to the standard tier; reviews go to the strongest | `QUIMERA.md` "Roles, model tiers and effort"; the tool's adapter |

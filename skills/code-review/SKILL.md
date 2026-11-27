@@ -44,11 +44,12 @@ A specialist is the same read-only reviewer with one extra block in its brief: a
 | Security | sign-in, sessions, roles, permissions, tokens, cookies, secrets, encryption; anything that receives outside input (forms, uploads, imports, webhooks, model output, agent tools); user or tenant isolation; security headers, CORS; a new dependency | `references/specialists/security.md` | strongest |
 | Database and performance | migrations, schema or models, queries or ORM calls, indexes, transactions and locks, row-level security or grants, caching, background jobs, loops that call the database or the network, lists that grow | `references/specialists/database-performance.md` | strongest |
 | Interface and accessibility | pages, components, styles and tokens, text shown to users, forms, navigation, animation, end-to-end interface tests | `references/specialists/interface-accessibility.md` | standard |
+| Mobile platform | mobile app configuration, permissions, native modules or config plugins, build or update settings, secure storage, deep links, push notifications, offline handling, mobile lists and startup | `references/specialists/mobile-platform.md` | strongest |
 
 How to choose:
 
 1. **Only at Normal or Risky depth.** Trivial and Small changes get no specialist.
-2. **Enabled specialists first.** The project profile's "Specialist reviewers" line lists the enabled ones; "off" means none. No line (projects set up before it existed) means all three. Only enabled areas count in the steps below.
+2. **Enabled specialists first.** The project profile's "Specialist reviewers" line lists the enabled ones; "off" means none. No line (projects set up before it existed) means security, database and interface. Mobile platform counts as enabled when the product type is mobile app, unless the line says "off". Only enabled areas count in the steps below.
 3. **Decide from the diff, not the task title.** Read `git diff --stat BASE..HEAD` and search the diff for the signals above. A one-line copy change in a component is still Small; a "small" change to a query used on every page is not.
 4. **No enabled area touched:** one general reviewer, as before.
 5. **One enabled area:** that specialist replaces the general reviewer. It is the **lead**: it also goes through the seven general lenses for the whole diff.

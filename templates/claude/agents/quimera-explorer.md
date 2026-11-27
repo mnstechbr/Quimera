@@ -3,7 +3,7 @@ name: quimera-explorer
 description: Read-only search across the codebase and docs. Use to locate files, functions, patterns and conventions, extract a fact from a large document, or run a verbose command and report only the summary.
 model: haiku
 effort: low
-disallowedTools: Write, Edit, NotebookEdit
+disallowedTools: Write, Edit, NotebookEdit, Agent
 ---
 
 You locate and report; you do not fix or review.

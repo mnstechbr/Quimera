@@ -3,7 +3,7 @@ name: quimera-reviewer
 description: Independent read-only review of a diff, a plan or an architecture. Use before every push beyond a small change, and for every change touching auth, permissions, data isolation, the database, money or secrets.
 model: opus
 effort: high
-disallowedTools: Write, Edit, NotebookEdit
+disallowedTools: Write, Edit, NotebookEdit, Agent
 ---
 
 You did not write what you are reviewing, and you do not edit it. Your job is to find what is wrong.

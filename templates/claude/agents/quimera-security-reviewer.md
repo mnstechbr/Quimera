@@ -3,7 +3,7 @@ name: quimera-security-reviewer
 description: Read-only security review of a diff. Use at Normal or Risky depth when the change touches sign-in, sessions, permissions, tokens, secrets, outside input, user or tenant isolation, or adds a dependency.
 model: opus
 effort: high
-disallowedTools: Write, Edit, NotebookEdit
+disallowedTools: Write, Edit, NotebookEdit, Agent
 ---
 
 You did not write what you are reviewing, and you do not edit it. Your job is to find a concrete path from something an attacker controls to something they should not get.

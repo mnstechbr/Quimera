@@ -56,6 +56,7 @@ When this file and the project's `AGENTS.md` disagree, `AGENTS.md` wins: it hold
 | Split and dispatch | `parallel-agents` | The plan has parts that touch different files |
 | Debug | `systematic-debugging` | Something fails and the cause is not obvious |
 | Verify | `verification` | Before any claim that something works |
+| See it on a device | `device-check` | Mobile app changes to screens or device behaviour, before a delivery and before a store build |
 | Docs and code agree | `consistency-check` | When the work was planned from a vision, spec or plan |
 | Independent review | `code-review` | At the end of each phase or milestone, before any delivery to the owner, and before the push, for anything beyond a small change; specialists for security, database and performance, and interface and accessibility join when the diff touches their area |
 | Memory, commits, push | `close-task` | Always |
@@ -82,11 +83,20 @@ Risk raises the level even when the change is small.
 | Plan, architecture, security, hard bugs, review of risky work | strongest | high |
 | Specialist review: security, database and performance | strongest | high |
 | Specialist review: interface and accessibility | standard | medium |
+| Specialist review: mobile platform | strongest | high |
+| Follow a scenario on a device and report with evidence | fast | medium |
 
 - Raise effort to the highest level below "max" (`xhigh` where it exists) only for genuinely complex work. Do not use "max".
 - Do not pick premium model families outside the three tiers unless the user asks.
 - The session that writes code runs on the standard tier. Planning, architecture and every review run on the strongest tier, in a session on that tier or by dispatching a subagent; search and verbose runs go to the fast tier. A whole project on the strongest model pays the top price for every line of code. Each tool adapter says how to set the session's model ("Session model").
 - Name the tier explicitly every time you dispatch a subagent. Which real model fills each tier, per provider, is in `.quimera/adapters/models.md`; how to call it in your tool is in `.quimera/adapters/<tool>.md`.
+
+### Chain of command
+
+- **The lead is the main session.** It is the only one that talks to the user, decides, dispatches subagents, commits and pushes. On a hard decision it may raise its own effort; subagents never raise theirs.
+- **Every subagent reports to the lead that dispatched it, and only to it.** Subagents do not dispatch subagents: one level keeps every result and its evidence in front of the lead, and keeps the cost predictable. Go deeper only when the user asks for it.
+- **Builders build, reviewers review, testers observe.** An implementer never reviews its own work. A reviewer reports findings and never fixes them; the lead sends accepted fixes to an implementer and, for Critical findings on Risky work, back to a fresh reviewer. A device tester reports what it saw; the lead judges the code.
+- **Disagreements go up.** When two reviewers, or a reviewer and an implementer, disagree, the lead decides; a technical trade-off is recorded in `docs/DECISIONS.md`, a product choice goes to the user.
 
 ### Model profile
 
@@ -115,6 +125,7 @@ The project profile's "Models" line names the providers (or the exact models) th
 - `close-task` updates the memory files at the end of every task, in the same commit as the work. You decide what else is worth documenting. Keep every file short and record each fact in one place only: `docs/STATE.md` under 60 lines and 6 KB, rewritten whole; `AGENTS.md` and `docs/MAP.md` corrected in the same commit as a change that contradicts them.
 - After context compaction, or in a new session, re-read `AGENTS.md`, `docs/STATE.md` and `docs/MAP.md` before acting. What you learn about the owner goes into `AGENTS.md`, never only into a tool's private memory.
 - The repository wins over the memory: if they disagree, say so and follow the repository.
+- A generated code graph (an optional tool the user installs) may answer "where is X and what calls it" before a raw search. It is an index of the code, not memory: `docs/MAP.md` stays the map, and decisions stay in `docs/DECISIONS.md`. Rebuild or ignore the graph when it is older than the code.
 - The profile's "Memory" line can point to files the project already keeps (for example `memory/CURRENT.md` for the state). Wherever a skill names `docs/STATE.md`, `docs/MAP.md` or `docs/DECISIONS.md`, use the file that line names; the scripts follow it too.
 
 ## Git
