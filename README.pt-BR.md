@@ -47,6 +47,7 @@ npx github:mnstechbr/Quimera#v0.4.0 init --tools=claude
 - `--mode=discreet` instala a trava dos commits.
 - `--models=economic` deixa os agentes do Claude Code no perfil econômico (padrão `full`).
 - `--specialists=security,database,interface` (ou `none`) instala só os agentes revisores especialistas que o projeto usa (padrão: os três).
+- `--packs=mobile` (ou `none`) adiciona os agentes de app mobile: um implementador mobile, um testador no aparelho, um revisor de plataforma mobile e um engenheiro de release (padrão: nenhum pacote).
 - `--local-only` deixa os arquivos da Quimera e a memória do projeto fora do git, só na sua máquina. Use em repositório que é de outra pessoa ou empresa.
 - `--dry-run` lista cada mudança que seria feita, sem fazer nenhuma.
 
@@ -54,7 +55,7 @@ Sem a tag, `npx github:mnstechbr/Quimera` instala o que estiver na branch princi
 
 Depois, abra o seu agente na pasta e diga: *"comece este projeto com a Quimera"*. A skill `project-kickoff` pergunta quem você é e como quer trabalhar, depois o modo, a identidade e o produto, antes de criar qualquer coisa.
 
-Mais tarde: `npx github:mnstechbr/Quimera#<tag> update` passa para essa versão, mostra a mudança de versão e aponta o `.quimera/CHANGELOG.md`; ele também aceita `--tools`, `--models` e `--specialists` para mudar a configuração. Arquivos que você editou são mantidos, e a versão nova fica ao lado de cada um como `*.quimera-new`. O `doctor` confere a instalação e depois o estado do git, sem mudar nada (`--json` para um relatório). O que fazer quando um update é interrompido: [docs/update-recovery.md](docs/update-recovery.md) (em inglês).
+Mais tarde: `npx github:mnstechbr/Quimera#<tag> update` passa para essa versão, mostra a mudança de versão e aponta o `.quimera/CHANGELOG.md`; ele também aceita `--tools`, `--models`, `--specialists` e `--packs` para mudar a configuração. Arquivos que você editou são mantidos, e a versão nova fica ao lado de cada um como `*.quimera-new`. O `doctor` confere a instalação e depois o estado do git, sem mudar nada (`--json` para um relatório). O que fazer quando um update é interrompido: [docs/update-recovery.md](docs/update-recovery.md) (em inglês).
 
 Códigos de saída: `0` concluído; `1` algo falhou ou precisa de atenção, e a saída diz o quê (um manifesto inválido ou um caminho inseguro para tudo antes de escrever qualquer coisa); `2` fora de um repositório git; `64` comando ou opção desconhecida, ou valor inválido, sem escrever nada.
 

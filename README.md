@@ -57,6 +57,7 @@ npx github:mnstechbr/Quimera#v0.4.0 init --tools=claude
 - `--mode=discreet` installs the commit guard.
 - `--models=economic` sets the Claude Code role agents to the economic profile (default `full`).
 - `--specialists=security,database,interface` (or `none`) installs only the specialist reviewer agents the project uses (default: all three).
+- `--packs=mobile` (or `none`) adds the mobile role agents: a mobile implementer, a device tester, a mobile platform reviewer and a release engineer (default: no packs).
 - `--local-only` keeps the Quimera files and the project memory out of git, on your machine only. Use it in a repository that belongs to someone else.
 - `--dry-run` prints every change the run would make, and makes none.
 
@@ -64,7 +65,7 @@ Without the tag, `npx github:mnstechbr/Quimera` installs whatever is on the main
 
 Then open your coding agent in the folder and say: *"start this project with Quimera"*. The `project-kickoff` skill asks who you are and how you want to work, then the mode, the identity and the product, before creating anything.
 
-Later: `npx github:mnstechbr/Quimera#<tag> update` moves to that release, prints the version change, and points to `.quimera/CHANGELOG.md`; it also takes `--tools`, `--models` and `--specialists` to change the setup. Files you edited are kept, and the new version is saved next to each as `*.quimera-new`. `doctor` checks the installation and then the git state, and changes nothing (`--json` for a report). What to do when an update is interrupted: [docs/update-recovery.md](docs/update-recovery.md).
+Later: `npx github:mnstechbr/Quimera#<tag> update` moves to that release, prints the version change, and points to `.quimera/CHANGELOG.md`; it also takes `--tools`, `--models`, `--specialists` and `--packs` to change the setup. Files you edited are kept, and the new version is saved next to each as `*.quimera-new`. `doctor` checks the installation and then the git state, and changes nothing (`--json` for a report). What to do when an update is interrupted: [docs/update-recovery.md](docs/update-recovery.md).
 
 Exit codes: `0` done; `1` something failed or needs attention, and the output says what (an invalid manifest or an unsafe path stops the run before anything is written); `2` not a git repository; `64` an unknown command or option, or an invalid value, with nothing written.
 

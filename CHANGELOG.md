@@ -2,6 +2,29 @@
 
 All notable changes to Quimera. Versions follow `package.json`; install a release by its tag, for example `npx github:mnstechbr/Quimera#v0.4.0`.
 
+## 0.5.0 · 2026-11-27
+
+A mobile pack, a device check, and a chain of command for subagents.
+
+### Upgrading from 0.4.0
+
+1. Run `npx github:mnstechbr/Quimera#v0.5.0 update`, then `doctor`. Manifests from 0.4.0 are read as having no packs.
+2. Mobile app projects: add the pack with `update --packs=mobile`, and add `mobile` to the profile's "Specialist reviewers" line.
+3. If `CLAUDE_CODE_EFFORT_LEVEL` is set in your shell or settings, remove it: it overrides the effort of every role agent.
+
+### Added
+
+- `--packs=mobile|none` for `init` and `update`: four Claude Code role agents for mobile apps (`quimera-mobile-implementer`, `quimera-device-tester`, `quimera-mobile-reviewer`, `quimera-release-engineer`), with economic-profile models. The manifest records `packs`.
+- `device-check` skill and its tester brief: run the app on an emulator, simulator or phone, follow a scenario with forced hard states, keep screenshots and logs as evidence, stop what was started.
+- Mobile platform specialist for `code-review` (native versus over-the-air changes, permissions, store rules, secure storage, network reality, lifecycle, performance, deep links, mobile accessibility, release hygiene).
+- QUIMERA.md "Chain of command": the main session leads, subagents report only to it and do not dispatch; builders, reviewers and testers keep separate roles.
+- Claude Code adapter: device options per platform (mobile-mcp, the iOS Simulator pane on macOS, a phone or a cloud simulator without a Mac), the Expo and Callstack skill plugins, an optional code graph (graphify), the `CLAUDE_CODE_EFFORT_LEVEL` trap and how to turn off nested subagents.
+- Evaluation scenario 13: a mobile screen called done without the device.
+
+### Changed
+
+- Every Claude Code role agent lists `Agent` in `disallowedTools`, so it cannot dispatch subagents of its own.
+
 ## 0.4.0 · 2026-10-26
 
 The method now runs after kickoff, the scripts never report success without evidence, and the installer never leaves the project. Built from an external assessment and from two real projects started with 0.3.0; the plan is in `docs/plans/2026-10-26-release-0.4.0.md` in the kit repository.

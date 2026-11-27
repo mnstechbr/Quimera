@@ -32,3 +32,7 @@ Pick the model in the chat's model picker (CLI: `/model` or `--model`; cloud age
 ## Discreet mode
 
 Install the commit-msg guard (`node .quimera/scripts/install-hooks.mjs`). The Copilot coding agent works on GitHub and opens pull requests under its own name, so do not use it in discreet projects.
+
+## Device check
+
+For the `device-check` skill, an MCP server that drives emulators, simulators and phones gives this tool screenshots, taps and device logs; mobile-mcp (https://github.com/mobile-next/mobile-mcp) supports it. Setting it up is the owner's decision. The iOS Simulator runs only on macOS. Without a device tool, do the scenario steps yourself where the tool can, or hand the scenario to the owner and ask for screenshots.

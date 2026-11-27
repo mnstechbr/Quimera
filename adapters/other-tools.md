@@ -30,3 +30,7 @@ Use the tool's model setting: the strongest tier while planning and reviewing, t
 ## Without subagents
 
 Follow the inline fallback in the `parallel-agents` skill: run the tasks one by one, with the same ledger, checks and independent review.
+
+## Device check
+
+For the `device-check` skill, an MCP server that drives emulators, simulators and phones gives this tool screenshots, taps and device logs; mobile-mcp (https://github.com/mobile-next/mobile-mcp) supports it. Setting it up is the owner's decision. The iOS Simulator runs only on macOS. Without a device tool, do the scenario steps yourself where the tool can, or hand the scenario to the owner and ask for screenshots.
