@@ -8,7 +8,7 @@ This repository is the Quimera kit, not a project that uses it. Agents working h
 - **Git identity:** Jean Vitor <mnstechbr@outlook.com>
 - **Quimera files:** committed
 - **User's language:** Brazilian Portuguese
-- **Pushing:** ask every time
+- **Pushing:** allowed without asking — 2026-11-30, push to this project's own remote (owner, valid for all projects)
 - **Specialist reviewers:** security
 - **Models:** Anthropic · full
 
@@ -48,5 +48,5 @@ This repository is the Quimera kit, not a project that uses it. Agents working h
 3. The pilot projects migrated on copies (never in place): `update`, `doctor`, `verify`.
 4. `docs/compatibility.md` and the adapters' status lines current; `NOTICE.md` versions current.
 5. `version` in `package.json` raised; the `CHANGELOG.md` entry dated, with its "Upgrading" notes.
-6. Merge into `main`. Ask the user before each outward step: push `main`, push the tag `v<version>`, create the GitHub release from the changelog entry.
+6. Merge into `main`. Push `main` without asking; ask before the tag `v<version>` and the GitHub release.
 

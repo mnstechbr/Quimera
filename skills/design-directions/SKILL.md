@@ -64,7 +64,7 @@ Iterate in small steps. When the user asks for changes, change one thing at a ti
 
 ## 5. Refinement pass
 
-Before finalizing the chosen direction, run the checklist in `references/refinement.md`: spacing, type scale and pairing, hierarchy, contrast, states, responsiveness from 360 to 1920 px, accessibility. If the project or tool has design skills installed (for example "impeccable" or "ui-ux-pro-max"), run this pass through them as well; they are welcome, not required. Fix what the pass finds and show the user what changed and why.
+Before finalizing the chosen direction, run the checklist in `references/refinement.md`: spacing, type scale and pairing, hierarchy, contrast, states, responsiveness from 360 to 1920 px, accessibility. If the project or tool has design skills installed (for example "impeccable"), run this pass through them as well; they are welcome, not required. Fix what the pass finds and show the user what changed and why.
 
 ## 6. Record the choice
 
